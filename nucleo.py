@@ -1,7 +1,16 @@
+from memoria import MemoriaPermanente
+
+
 class NucleoCentral:
-    def __init__(self):
+    def __init__(self, arquivo_memoria="memoria.json"):
         self.modulos = {}
         self.ativo = True
+        self.memoria = MemoriaPermanente(arquivo_memoria)
+
+        self.registrar_modulo("guardar", self._guardar)
+        self.registrar_modulo("buscar", self._buscar)
+        self.registrar_modulo("listar", self._listar)
+        self.registrar_modulo("esquecer", self._esquecer)
 
     def registrar_modulo(self, nome, funcao):
         if not callable(funcao):
@@ -22,34 +31,87 @@ class NucleoCentral:
                 "erro": "Módulo não encontrado."
             }
 
+        if dados is None:
+            dados = {}
+
+        if not isinstance(dados, dict):
+            return {
+                "sucesso": False,
+                "modulo": nome,
+                "erro": "Os dados precisam ser um dicionário."
+            }
+
         try:
-            resultado = self.modulos[nome](dados or {})
+            resultado = self.modulos[nome](dados)
+
             return {
                 "sucesso": True,
                 "modulo": nome,
                 "resultado": resultado
             }
 
-        except Exception as erro:
+        except (KeyError, TypeError, ValueError) as erro:
             return {
                 "sucesso": False,
                 "modulo": nome,
                 "erro": str(erro)
             }
 
+        except Exception as erro:
+            return {
+                "sucesso": False,
+                "modulo": nome,
+                "erro": f"Erro inesperado: {erro}"
+            }
 
-def modulo_teste(dados):
-    return {
-        "mensagem": "Núcleo central funcionando!",
-        "dados_recebidos": dados
-    }
+    def _guardar(self, dados):
+        chave = dados["chave"]
+        valor = dados["valor"]
+        self.memoria.guardar(chave, valor)
+
+        return {
+            "mensagem": "Informação guardada com sucesso!",
+            "chave": chave
+        }
+
+    def _buscar(self, dados):
+        chave = dados["chave"]
+
+        return {
+            "chave": chave,
+            "valor": self.memoria.buscar(chave)
+        }
+
+    def _listar(self, dados):
+        return self.memoria.listar()
+
+    def _esquecer(self, dados):
+        chave = dados["chave"]
+        apagado = self.memoria.esquecer(chave)
+
+        return {
+            "apagado": apagado,
+            "chave": chave
+        }
 
 
 if __name__ == "__main__":
-    cerebro = NucleoCentral()
-    cerebro.registrar_modulo("teste", modulo_teste)
+    cerebro = NucleoCentral("memoria_teste.json")
 
+    print("TESTE 1 - GUARDAR")
     print(cerebro.executar(
-        "teste",
-        {"comando": "primeiro teste"}
+        "guardar",
+        {
+            "chave": "teste",
+            "valor": "Cérebro conectado à memória!"
+        }
     ))
+
+    print("\nTESTE 2 - BUSCAR")
+    print(cerebro.executar(
+        "buscar",
+        {"chave": "teste"}
+    ))
+
+    print("\nTESTE 3 - LISTAR")
+    print(cerebro.executar("listar"))
