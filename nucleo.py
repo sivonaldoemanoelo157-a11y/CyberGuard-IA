@@ -1,5 +1,6 @@
 
 from memoria import MemoriaPermanente
+from app import verificar_mensagem
 
 
 class NucleoCentral:
@@ -12,12 +13,18 @@ class NucleoCentral:
         self.registrar_modulo("buscar", self._buscar)
         self.registrar_modulo("listar", self._listar)
         self.registrar_modulo("esquecer", self._esquecer)
+        self.registrar_modulo(
+            "analisar_mensagem",
+            self._analisar_mensagem
+        )
 
     def registrar_modulo(self, nome, funcao):
         if not isinstance(nome, str) or not nome.strip():
             raise ValueError("O nome do módulo precisa ser informado.")
+
         if not callable(funcao):
             raise TypeError("O módulo precisa ser uma função.")
+
         self.modulos[nome.strip()] = funcao
 
     def executar(self, nome, dados=None):
@@ -39,17 +46,20 @@ class NucleoCentral:
 
         try:
             resultado = self.modulos[nome](dados)
+
             return {
                 "sucesso": True,
                 "modulo": nome,
                 "resultado": resultado
             }
+
         except (KeyError, TypeError, ValueError, OSError) as erro:
             return {
                 "sucesso": False,
                 "modulo": nome,
                 "erro": str(erro)
             }
+
         except Exception as erro:
             return {
                 "sucesso": False,
@@ -57,12 +67,27 @@ class NucleoCentral:
                 "erro": f"Erro inesperado: {erro}"
             }
 
+    def _analisar_mensagem(self, dados):
+        mensagem = dados.get("mensagem")
+
+        if not isinstance(mensagem, str) or not mensagem.strip():
+            raise ValueError("Informe uma mensagem válida.")
+
+        risco, resultado, encontrados = verificar_mensagem(mensagem)
+
+        return {
+            "risco": risco,
+            "resultado": resultado,
+            "categorias": encontrados
+        }
+
     def _guardar(self, dados):
         if "chave" not in dados or "valor" not in dados:
             raise ValueError("Informe 'chave' e 'valor' para guardar.")
 
         chave = dados["chave"]
         valor = dados["valor"]
+
         self.memoria.guardar(chave, valor)
 
         return {
@@ -115,3 +140,8 @@ if __name__ == "__main__":
     print("\nTESTE 4 - ESQUECER")
     print(cerebro.executar("esquecer", {"chave": "teste"}))
 
+    print("\nTESTE 5 - ANALISAR MENSAGEM")
+    print(cerebro.executar(
+        "analisar_mensagem",
+        {"mensagem": "Sua conta foi bloqueada. Ação imediata!"}
+    ))
