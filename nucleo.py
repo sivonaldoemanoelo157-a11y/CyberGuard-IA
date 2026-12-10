@@ -115,3 +115,4 @@ if __name__ == "__main__":
 
     print("\nTESTE 3 - LISTAR")
     print(cerebro.executar("listar"))
+    
