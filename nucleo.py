@@ -114,3 +114,4 @@ if __name__ == "__main__":
 
     print("\nTESTE 4 - ESQUECER")
     print(cerebro.executar("esquecer", {"chave": "teste"}))
+
