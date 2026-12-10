@@ -1,3 +1,4 @@
+
 from memoria import MemoriaPermanente
 
 
@@ -13,23 +14,18 @@ class NucleoCentral:
         self.registrar_modulo("esquecer", self._esquecer)
 
     def registrar_modulo(self, nome, funcao):
+        if not isinstance(nome, str) or not nome.strip():
+            raise ValueError("O nome do módulo precisa ser informado.")
         if not callable(funcao):
             raise TypeError("O módulo precisa ser uma função.")
-
-        self.modulos[nome] = funcao
+        self.modulos[nome.strip()] = funcao
 
     def executar(self, nome, dados=None):
         if not self.ativo:
-            return {
-                "sucesso": False,
-                "erro": "Núcleo desativado."
-            }
+            return {"sucesso": False, "erro": "Núcleo desativado."}
 
         if nome not in self.modulos:
-            return {
-                "sucesso": False,
-                "erro": "Módulo não encontrado."
-            }
+            return {"sucesso": False, "erro": "Módulo não encontrado."}
 
         if dados is None:
             dados = {}
@@ -38,25 +34,22 @@ class NucleoCentral:
             return {
                 "sucesso": False,
                 "modulo": nome,
-                "erro": "Os dados precisam ser um dicionário."
+                "erro": "Os dados precisam ser enviados em formato de dicionário."
             }
 
         try:
             resultado = self.modulos[nome](dados)
-
             return {
                 "sucesso": True,
                 "modulo": nome,
                 "resultado": resultado
             }
-
-        except (KeyError, TypeError, ValueError) as erro:
+        except (KeyError, TypeError, ValueError, OSError) as erro:
             return {
                 "sucesso": False,
                 "modulo": nome,
                 "erro": str(erro)
             }
-
         except Exception as erro:
             return {
                 "sucesso": False,
@@ -65,6 +58,9 @@ class NucleoCentral:
             }
 
     def _guardar(self, dados):
+        if "chave" not in dados or "valor" not in dados:
+            raise ValueError("Informe 'chave' e 'valor' para guardar.")
+
         chave = dados["chave"]
         valor = dados["valor"]
         self.memoria.guardar(chave, valor)
@@ -75,6 +71,9 @@ class NucleoCentral:
         }
 
     def _buscar(self, dados):
+        if "chave" not in dados:
+            raise ValueError("Informe a 'chave' que deseja buscar.")
+
         chave = dados["chave"]
 
         return {
@@ -86,6 +85,9 @@ class NucleoCentral:
         return self.memoria.listar()
 
     def _esquecer(self, dados):
+        if "chave" not in dados:
+            raise ValueError("Informe a 'chave' que deseja esquecer.")
+
         chave = dados["chave"]
         apagado = self.memoria.esquecer(chave)
 
@@ -101,18 +103,14 @@ if __name__ == "__main__":
     print("TESTE 1 - GUARDAR")
     print(cerebro.executar(
         "guardar",
-        {
-            "chave": "teste",
-            "valor": "Cérebro conectado à memória!"
-        }
+        {"chave": "teste", "valor": "Cérebro conectado à memória!"}
     ))
 
     print("\nTESTE 2 - BUSCAR")
-    print(cerebro.executar(
-        "buscar",
-        {"chave": "teste"}
-    ))
+    print(cerebro.executar("buscar", {"chave": "teste"}))
 
     print("\nTESTE 3 - LISTAR")
     print(cerebro.executar("listar"))
-    
+
+    print("\nTESTE 4 - ESQUECER")
+    print(cerebro.executar("esquecer", {"chave": "teste"}))
