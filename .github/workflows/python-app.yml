@@ -38,3 +38,7 @@ jobs:
         run: |
           python nucleo.py
 
+
+      - name: Testar persistência da memória
+        run: |
+          python teste_persistencia.py
