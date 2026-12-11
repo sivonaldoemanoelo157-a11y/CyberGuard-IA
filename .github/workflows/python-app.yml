@@ -42,3 +42,7 @@ jobs:
       - name: Testar persistência da memória
         run: |
           python teste_persistencia.py
+
+      - name: Testar inteligência
+        run: |
+          python teste_inteligencia.py
