@@ -46,3 +46,7 @@ jobs:
       - name: Testar inteligência
         run: |
           python teste_inteligencia.py
+      - name: Testar API Flask
+        run: |
+          python -m py_compile app.py nucleo.py memoria.py analisador.py teste_api.py
+          python teste_api.py
