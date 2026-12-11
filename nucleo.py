@@ -1,6 +1,5 @@
-
 from memoria import MemoriaPermanente
-from app import verificar_mensagem
+from analisador import verificar_mensagem
 
 
 class NucleoCentral:
@@ -13,10 +12,7 @@ class NucleoCentral:
         self.registrar_modulo("buscar", self._buscar)
         self.registrar_modulo("listar", self._listar)
         self.registrar_modulo("esquecer", self._esquecer)
-        self.registrar_modulo(
-            "analisar_mensagem",
-            self._analisar_mensagem
-        )
+        self.registrar_modulo("analisar_mensagem", self._analisar_mensagem)
 
     def registrar_modulo(self, nome, funcao):
         if not isinstance(nome, str) or not nome.strip():
@@ -125,22 +121,6 @@ class NucleoCentral:
 if __name__ == "__main__":
     cerebro = NucleoCentral("memoria_teste.json")
 
-    print("TESTE 1 - GUARDAR")
-    print(cerebro.executar(
-        "guardar",
-        {"chave": "teste", "valor": "Cérebro conectado à memória!"}
-    ))
-
-    print("\nTESTE 2 - BUSCAR")
-    print(cerebro.executar("buscar", {"chave": "teste"}))
-
-    print("\nTESTE 3 - LISTAR")
-    print(cerebro.executar("listar"))
-
-    print("\nTESTE 4 - ESQUECER")
-    print(cerebro.executar("esquecer", {"chave": "teste"}))
-
-    print("\nTESTE 5 - ANALISAR MENSAGEM")
     print(cerebro.executar(
         "analisar_mensagem",
         {"mensagem": "Sua conta foi bloqueada. Ação imediata!"}
