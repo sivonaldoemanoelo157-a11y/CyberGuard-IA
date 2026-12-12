@@ -133,136 +133,118 @@
     </div>
 
     <script>
-        const biblioteca = {
-            "Roubo de dados": [
-                "informe sua senha",
-                "envie sua senha",
-                "confirme seus dados",
-                "codigo de verificacao",
-                "envie o codigo",
-                "dados bancarios",
-                "informacoes pessoais"
-            ],
+        const API_URL = "https://cyberguard-ia.onrender.com";
 
-            "Golpes financeiros": [
-                "premio falso",
-                "ganhe dinheiro facil",
-                "transferencia urgente",
-                "pix premiado",
-                "dinheiro gratis",
-                "emprestimo aprovado"
-            ],
-
-            "Links suspeitos": [
-                "clique aqui para confirmar",
-                "acesse o link de confirmacao",
-                "link para atualizar seus dados",
-                "acesse agora para receber"
-            ],
-
-            "Falsas urgencias": [
-                "sua conta foi bloqueada",
-                "conta sera bloqueada",
-                "acao imediata",
-                "ultima oportunidade",
-                "sua conta sera encerrada"
-            ]
-        };
-
-        let historico = [];
-
-        function normalizar(texto) {
-            return texto
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "");
-        }
-
-        function analisarMensagem() {
+        async function analisarMensagem() {
             const entrada =
                 document.getElementById("mensagem").value;
+
+            const area =
+                document.getElementById("resultado");
 
             if (!entrada.trim()) {
                 alert("Digite uma mensagem primeiro.");
                 return;
             }
 
-            const mensagem = normalizar(entrada);
-            let encontrados = [];
+            area.textContent = "Analisando mensagem...";
 
-            for (const categoria in biblioteca) {
-                for (const frase of biblioteca[categoria]) {
-                    if (mensagem.includes(frase)) {
-                        encontrados.push(
-                            categoria + ": " + frase
-                        );
-                        break;
-                    }
+            try {
+                const resposta = await fetch(API_URL + "/analisar", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        mensagem: entrada
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        dados.erro || "Erro ao analisar mensagem."
+                    );
                 }
+
+                area.textContent = dados.resultado;
+
+                await mostrarHistorico();
+
+            } catch (erro) {
+                area.textContent =
+                    "Não foi possível conectar à API.\n\n" +
+                    erro.message;
             }
-
-            let risco = "BAIXO";
-
-            if (encontrados.length >= 3) {
-                risco = "ALTO";
-            } else if (encontrados.length === 2) {
-                risco = "MEDIO";
-            } else if (encontrados.length === 1) {
-                risco = "ATENCAO";
-            }
-
-            let resultado;
-
-            if (encontrados.length > 0) {
-                resultado =
-                    "Sinais suspeitos encontrados!\n\n" +
-                    "Risco: " + risco + "\n\n" +
-                    encontrados.join("\n");
-            } else {
-                resultado =
-                    "Nenhum sinal conhecido foi encontrado.\n\n" +
-                    "Risco: BAIXO\n\n" +
-                    "Isso não garante que a mensagem seja segura.";
-            }
-
-            document.getElementById("resultado").textContent =
-                resultado;
-
-            historico.unshift({
-                mensagem: entrada,
-                risco: risco
-            });
-
-            mostrarHistorico();
         }
 
-        function mostrarHistorico() {
-            const area = document.getElementById("historico");
+        async function mostrarHistorico() {
+            const area =
+                document.getElementById("historico");
 
-            if (historico.length === 0) {
-                area.textContent = "Nenhuma análise realizada.";
-                return;
+            try {
+                const resposta =
+                    await fetch(API_URL + "/historico");
+
+                if (!resposta.ok) {
+                    throw new Error("Erro ao consultar histórico.");
+                }
+
+                const historico = await resposta.json();
+
+                if (historico.length === 0) {
+                    area.textContent =
+                        "Nenhuma análise realizada.";
+                    return;
+                }
+
+                area.innerHTML = "";
+
+                historico.forEach((item, indice) => {
+                    const registro =
+                        document.createElement("p");
+
+                    registro.textContent =
+                        (indice + 1) +
+                        ". Risco: " + item.risco +
+                        " — " + item.mensagem;
+
+                    area.appendChild(registro);
+                });
+
+            } catch (erro) {
+                area.textContent =
+                    "Não foi possível carregar o histórico.";
             }
-
-            area.innerHTML = "";
-
-            historico.forEach((item, indice) => {
-                const registro = document.createElement("p");
-
-                registro.textContent =
-                    (indice + 1) + ". Risco: " + item.risco +
-                    " — " + item.mensagem;
-
-                area.appendChild(registro);
-            });
         }
 
-        function limparHistorico() {
-            historico = [];
-            mostrarHistorico();
+        async function limparHistorico() {
+            try {
+                const resposta =
+                    await fetch(API_URL + "/historico", {
+                        method: "DELETE"
+                    });
+
+                if (!resposta.ok) {
+                    throw new Error("Erro ao limpar histórico.");
+                }
+
+                await mostrarHistorico();
+
+                document.getElementById("resultado").textContent =
+                    "Histórico apagado com sucesso.";
+
+            } catch (erro) {
+                alert(
+                    "Não foi possível limpar o histórico: " +
+                    erro.message
+                );
+            }
         }
+
+        mostrarHistorico();
     </script>
 
 </body>
 </html>
-
